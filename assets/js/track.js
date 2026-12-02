@@ -138,6 +138,12 @@
         end = nextStage(i);
         if (end && end.type === 'loaded') add('At loading', at, new Date(end.at).getTime(), false);
         else if (!end && !delivered) add('At loading', at, upTo, true);
+      } else if (m.type === 'loaded') {
+        // Loaded, waiting to depart: loaded -> "Departed" (Impala, 2 Dec 2026: a loaded truck can wait days at
+        // the site, which counts for demurrage). Skipped when the next stage is anything but Departed.
+        end = nextStage(i);
+        if (end && end.type === 'departed') add('Loaded, waiting to depart', at, new Date(end.at).getTime(), false);
+        else if (!end && !delivered) add('Loaded, waiting to depart', at, upTo, true);
       } else if (m.type === 'border_arrived' && !borderOpen) {
         borderOpen = true;
         end = nextStage(i, ['border_cleared', 'arrived', 'offloaded']);
@@ -163,7 +169,7 @@
         else if (!delivered) add(key, at, upTo, true);
       }
     });
-    var order = ['At loading', 'At the border', 'Waiting for documents', 'Waiting for seals', 'Waiting for loading', 'At offloading'];
+    var order = ['At loading', 'Loaded, waiting to depart', 'At the border', 'Waiting for documents', 'Waiting for seals', 'Waiting for loading', 'At offloading'];
     return order.filter(function (k) { return sums[k]; }).map(function (k) {
       return [k, durText(sums[k].min) + (sums[k].note ? ' (' + sums[k].note + ')' : ''), sums[k].open];
     });
