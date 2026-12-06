@@ -56,6 +56,11 @@
     if (!eta || eta.state === 'unavailable') return { main: 'ETA not yet available', pill: '' };
     if (eta.state === 'delayed') return { main: 'Updated ETA pending', pill: 'Delayed' };
     if (eta.state === 'contact') return { main: 'Please contact us for an update', pill: 'Delayed' };
+    if (eta.state === 'border_revised') {
+      var rf = fmtDate(eta.from), rt = fmtDate(eta.to);
+      if (rf && rt) return { main: 'Estimated arrival ' + (rf === rt ? rf : rf + ' to ' + rt), pill: 'Revised due to border clearance' };
+      return { main: 'Updated ETA pending', pill: 'Delayed at the border' };
+    }
     if (eta.state === 'border_delay') {
       var e = fmtDate(eta.from);
       return { main: e ? 'Earliest arrival ' + e : 'Updated ETA pending', pill: 'Delayed at the border' };
@@ -92,13 +97,15 @@
   }
 
   // Route points from the Worker, or null: whole counts, 1 <= passed <= total; the name only with its time.
+  // The destination counts as the last point (Abdi, 6 Dec 2026), so the bar is never full before the truck arrives:
+  // "2 of 2" at the border read as the whole trip done while the steps above said Border.
   function routePoints(r) {
     if (!r || typeof r !== 'object') return null;
     var p = r.passed, t = r.total;
     if (typeof p !== 'number' || typeof t !== 'number' || p % 1 || t % 1 || p < 1 || p > t) return null;
     var when = fmtTime(r.last_at);
     var name = typeof r.last_name === 'string' ? r.last_name.trim() : '';
-    return { passed: p, total: t, last: name && when ? name + ', ' + when : '' };
+    return { passed: p, total: t + 1, last: name && when ? name + ', ' + when : '' };
   }
 
   // Waiting time in days, hours and minutes, worked out from the milestones the Worker already sends (times are to
@@ -339,12 +346,12 @@
     var rp = !delivered && s.status !== 'arrived' ? routePoints(s.route_points) : null;
     if (rp) {
       var rbox = el('div', 'track-points');
-      var rhead = el('p', 'track-points-head', 'Route points passed');
+      var rhead = el('p', 'track-points-head', 'Checkpoints passed');
       rhead.appendChild(el('strong', null, rp.passed + ' of ' + rp.total));
       rbox.appendChild(rhead);
       var rbar = el('div', 'track-points-bar');
       rbar.setAttribute('role', 'progressbar');
-      rbar.setAttribute('aria-label', 'Route points passed');
+      rbar.setAttribute('aria-label', 'Checkpoints passed');
       rbar.setAttribute('aria-valuemin', '0');
       rbar.setAttribute('aria-valuemax', String(rp.total));
       rbar.setAttribute('aria-valuenow', String(rp.passed));
