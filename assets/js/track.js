@@ -242,7 +242,7 @@
   function progressSteps(s, ms) {
     var rank = RANK[s.status] != null ? RANK[s.status] : 0;
     var border = s.status === 'at_border' || s.status === 'border_cleared' ||
-      (s.eta && s.eta.state === 'border_delay') ||
+      (s.eta && (s.eta.state === 'border_delay' || s.eta.state === 'border_revised')) ||
       ms.some(function (m) { return m && (m.type === 'border_arrived' || m.type === 'border_cleared'); });
     var steps = [['Loaded', 1], ['Departed', 2]];
     if (border) steps.push(['Border', 4]);
