@@ -7,7 +7,7 @@ step), so these are not served on the website (all still readable on GitHub,
 since the repo is public). Everything else in the repo IS public (e.g. `/README.md`).
 Keep secrets out of the repo.
 
-Last updated: 2026-12-02 (/track loaded wait).
+Last updated: 2026-12-06 (/track revised border ETA, checkpoints count).
 
 ## The site
 
@@ -236,3 +236,5 @@ Last updated: 2026-12-02 (/track loaded wait).
 | 26 Nov | `/track` "Route points passed X of Y" box under the progress bar (`routePoints` + `.track-points`): from the Worker's `route_points` {passed, total, last_name, last_at} (driver-app SQL step 44, Worker re-paste). Only the latest point by name, never a list; truck parks/villages are left out by the SQL; never mention the 3-hour delay on the page (Abdi). Hidden on arrival/delivery and when counts don't make sense. Bar width set via `el.style.width` (CSSOM, allowed by the `style-src 'self'` CSP; never a `style` attribute) |
 | 27 Nov | `/track` brand band: `track.html` wraps the title + form in `.t-band > .t-wrap` and the results in `.t-wrap.t-content` (negative top margin so the first card overlaps the band); band = `assets/img/track-routes.svg` over a charcoal-to-dark-red gradient, red bottom border. Header stays white (logo has dark lettering). No watermark, by Abdi's choice. Background images must be files (CSP `img-src 'self'`) |
 | 2 Dec | `/track` waiting time "Loaded, waiting to depart" (loaded -> departed, open while not departed, to now minus 3 h) in `waitRows`; skipped if the next stage isn't `departed`. No Worker or SQL change |
+| 6 Dec | `/track` ETA state `border_revised` (driver-app SQL step 61): "Estimated arrival X to Y" + pill "Revised due to border clearance" + first estimate. Checkpoints box counts the destination as the last point (total + 1, never full before arrival), label "Checkpoints passed". Never label it "cleared": a truck at the border has not cleared |
+| 6 Dec | `/track` milestone `border_side_cleared` (driver-app SQL step 62, label from the Worker: "Cleared DRC/Zambia side of the border"): line under "At the border" (`.track-side`) + flag icon. Never name a yard, queue or lane |
