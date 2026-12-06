@@ -220,7 +220,7 @@
     alert: ['M12 3.5 21.5 20h-19z', 'M12 10v4.5', 'M12 17.2v.3']
   };
   var TYPE_ICON = {
-    arrived_loading: 'pin', loaded: 'box', departed: 'truck', border_arrived: 'flag', border_cleared: 'flag',
+    arrived_loading: 'pin', loaded: 'box', departed: 'truck', border_arrived: 'flag', border_side_cleared: 'flag', border_cleared: 'flag',
     arrived: 'pin', unloaded: 'box', offloaded: 'check', issue: 'alert'
   };
   function icon(name) {
@@ -309,6 +309,12 @@
     }
     hero.appendChild(top);
     hero.appendChild(el('h2', 'track-status', offloaded ? 'Offloaded' : STATUS[s.status] || 'In progress'));
+    // Driver-app SQL step 62: each country clears the truck separately. While at the border, say how far it got
+    // (the label from the Worker, e.g. "Cleared DRC side of the border"); never a yard, queue or lane.
+    if (s.status === 'at_border') {
+      var side = ms.filter(function (m) { return m && m.type === 'border_side_cleared' && typeof m.label === 'string'; }).pop();
+      if (side) hero.appendChild(el('p', 'track-side', side.label + ', now clearing on the other side'));
+    }
     if (main) hero.appendChild(el('p', 'track-when', main));
     if (sub) hero.appendChild(el('p', 'track-when-sub', sub));
     if (pill) hero.appendChild(el('p', 'track-pill', pill));
